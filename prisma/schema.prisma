@@ -1,0 +1,122 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  image     String?
+  createdAt DateTime @default(now())
+
+  watchlistItems WatchlistItem[]
+}
+
+model WatchlistItem {
+  id         Int       @id @default(autoincrement())
+  tmdbId     Int
+  mediaType  String    // "movie" or "tv"
+  title      String
+  posterPath String?
+  releaseDate String?
+  overview   String?
+  runtime    Int?      // minutes (movie total or TV total)
+  seasonCount Int?
+  voteAverage Float?   // TMDB public rating (0-10)
+  addedAt    DateTime  @default(now())
+  watched    Boolean   @default(false)
+  watchedAt  DateTime?
+  userRating Float?
+  userNotes  String?
+  userId     String
+
+  user     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  genres   WatchlistGenre[]
+  keywords WatchlistKeyword[]
+  persons  WatchlistPerson[]
+  seasons  WatchlistSeason[]
+
+  @@unique([tmdbId, mediaType, userId])
+  @@index([userId])
+}
+
+model WatchlistSeason {
+  id              Int       @id @default(autoincrement())
+  watchlistItemId Int
+  seasonNumber    Int
+  watched         Boolean   @default(false)
+  watchedAt       DateTime?
+
+  watchlistItem WatchlistItem @relation(fields: [watchlistItemId], references: [id], onDelete: Cascade)
+
+  @@unique([watchlistItemId, seasonNumber])
+  @@index([watchlistItemId])
+}
+
+model TmdbCache {
+  id        Int      @id @default(autoincrement())
+  tmdbId    Int
+  mediaType String
+  dataType  String   // "details", "credits", "keywords", "providers", "season-1", etc.
+  data      String   // JSON blob
+  fetchedAt DateTime @default(now())
+
+  @@unique([tmdbId, mediaType, dataType])
+}
+
+model Genre {
+  id   Int    @id // TMDB genre ID
+  name String
+
+  watchlistGenres WatchlistGenre[]
+}
+
+model WatchlistGenre {
+  id              Int           @id @default(autoincrement())
+  watchlistItemId Int
+  genreId         Int
+
+  watchlistItem WatchlistItem @relation(fields: [watchlistItemId], references: [id], onDelete: Cascade)
+  genre         Genre         @relation(fields: [genreId], references: [id])
+
+  @@index([watchlistItemId])
+  @@index([genreId])
+}
+
+model WatchlistKeyword {
+  id              Int    @id @default(autoincrement())
+  watchlistItemId Int
+  keywordId       Int
+  keywordName     String
+
+  watchlistItem WatchlistItem @relation(fields: [watchlistItemId], references: [id], onDelete: Cascade)
+
+  @@index([watchlistItemId])
+  @@index([keywordId])
+}
+
+model WatchlistPerson {
+  id              Int     @id @default(autoincrement())
+  watchlistItemId Int
+  personId        Int
+  personName      String
+  role            String  // "cast", "director", "writer"
+  character       String?
+
+  watchlistItem WatchlistItem @relation(fields: [watchlistItemId], references: [id], onDelete: Cascade)
+
+  @@index([watchlistItemId])
+  @@index([personId])
+  @@index([role])
+}
+
+model AppSettings {
+  id    Int    @id @default(autoincrement())
+  key   String @unique
+  value String
+}

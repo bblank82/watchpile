@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" fill="none">
+  <rect width="200" height="300" fill="#27272a"/>
+  <path d="M85 130h30v40H85z" fill="#3f3f46"/>
+  <circle cx="100" cy="125" r="15" fill="#3f3f46"/>
+  <text x="100" y="200" text-anchor="middle" fill="#52525b" font-size="12" font-family="system-ui">No Poster</text>
+</svg>
